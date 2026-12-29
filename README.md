@@ -4,22 +4,45 @@ Node.js и Express апликација што го зголемува број�
 
 ## Стартување
 
-Потребен е Docker Desktop со Linux контејнери. Од папката `homework1`, креирај локална `.env` со следните полиња. Замени ја пример-лозинката со своја локална лозинка.
+Потребен е Docker Desktop со Linux контејнери. Клонирај го проектот и пред првото стартување креирај локална `.env` од шаблонот.
 
-```dotenv
-POSTGRES_DB=visits
-POSTGRES_USER=visits
-POSTGRES_PASSWORD=replace-with-local-password
+```powershell
+git clone https://github.com/FilipAncevski/homework1.git
+cd homework1
+Copy-Item .env.example .env
 ```
 
-Изгради ја сликата на апликацијата, стартувај ги двата сервиса и провери го нивниот статус.
+При првото стартување можеш да ја оставиш пример-лозинката или да внесеш своја во `.env`.
+
+### А. Градење од изворниот код
 
 ```powershell
 docker compose up --build -d
+```
+
+Compose ја гради сликата од `Dockerfile` и ги стартува апликацијата и PostgreSQL.
+
+### Б. Стартување со готовата слика
+
+Верзијата `1.0.0` е објавена во [GitHub Packages](https://github.com/users/FilipAncevski/packages/container/package/visits-compose-app).
+
+```powershell
+docker pull ghcr.io/filipancevski/visits-compose-app:1.0.0
+docker tag ghcr.io/filipancevski/visits-compose-app:1.0.0 visits-compose-app:1.0.0
+docker compose up -d --no-build
+```
+
+`docker tag` ѝ го додава локалното име што го очекува `compose.yaml`. Compose ја користи преземената слика за апликацијата и одделно го стартува PostgreSQL.
+
+### Проверка по стартувањето
+
+```powershell
 docker compose ps
 ```
 
 Кога двата сервиса ќе покажат `healthy`, отвори ја [главната страница](http://127.0.0.1:3003/) и провери дали освежувањето го зголемува бројачот. Рутата [`/health`](http://127.0.0.1:3003/health) враќа `200 OK` кога PostgreSQL одговара и не брои посета.
+
+Со празен волумен, првото отворање покажува 1 посета.
 
 ## Како работи
 
@@ -39,13 +62,18 @@ docker compose ps
 
 ```powershell
 docker images visits-compose-app:1.0.0
-docker compose exec app id -u
 ```
 
 ```text
 IMAGE                     ID             DISK USAGE   CONTENT SIZE   EXTRA
-visits-compose-app:1.0.0   61b699634ea8        119MB         31.3MB    U 
+visits-compose-app:1.0.0   61b699634ea8        119MB         31.3MB    U
+```
 
+```powershell
+docker compose exec app id -u
+```
+
+```text
 100
 ```
 
